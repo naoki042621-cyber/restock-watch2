@@ -45,10 +45,43 @@ const LOOP_MIN = Number(process.env.LOOP_MIN || 0);        // この分数のあ
 const INTERVAL_SEC = Number(process.env.INTERVAL_SEC || 20); // 繰り返しの間隔(秒)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
+const SIZE_RE = /^(FREE|ONE|X{0,3}[SML]|\d{2}(\.\d)?)(\b|\(|$)/i;
+// 色ごとの在庫を読む(色名 → サイズ → 在庫表示 の並び)。{ 色名: 'sold' | 'stock' }
+function readColors(text) {
+  const lines = text.split('\n').map((s) => s.trim()).filter(Boolean);
+  const out = {};
+  for (let k = 0; k < lines.length - 2; k++) {
+    const name = lines[k];
+    if (!SIZE_RE.test(lines[k + 1]) || SIZE_RE.test(name) || name in out || name.length > 40) continue;
+    const st = lines.slice(k + 1, k + 4).join(' ').toLowerCase();
+    if (count(st, CONFIG.soldWords)) out[name] = 'sold';
+    else if (count(st, CONFIG.cartWords) || /在庫|残り|カート|cart/i.test(st)) out[name] = 'stock';
+  }
+  return out;
+}
+
+async function checkColors(p, r) {
+  const now = readColors(r.text);
+  const names = Object.keys(now);
+  console.log(`${p.name}: status=${r.status} 色数=${names.length} ` + names.map((n) => `${n}=${now[n] === 'sold' ? '在庫なし' : '在庫あり?'}`).join(' / '));
+  if (r.status >= 400 || !names.length) return errorStep(p.id, p.name, p.url, `status=${r.status} 色が読めません`);
+  const prev = state[p.id] && state[p.id].colors;
+  state[p.id] = { errors: 0, colors: now };
+  if (!prev) {
+    const ok = names.filter((n) => now[n] === 'stock');
+    return notify(`👀 見張り開始: ${p.name}(全${names.length}色 / 在庫あり ${ok.length}色${ok.length ? ': ' + ok.join('、') : ''})。どの色でも在庫が戻ったら通知します\n${p.url}`);
+  }
+  for (const n of names) {
+    if (now[n] === 'stock' && prev[n] !== 'stock') await notify(`🟢 在庫が戻った可能性: ${p.name}\n色: ${n}${prev[n] ? '' : '(新色)'}\n今すぐ確認 → ${p.url}\n確認時刻(日本時間): ${jst()}`);
+    else if (CONFIG.notifySoldAgain && now[n] === 'sold' && prev[n] === 'stock') await notify(`🔴 売り切れました: ${p.name}\n色: ${n}\n確認時刻(日本時間): ${jst()}`);
+  }
+}
+
 async function round(ctx) {
   for (const p of CONFIG.pages) {
     try {
       const r = await load(ctx, p.url);
+      if (p.colors) { await checkColors(p, r); continue; }
       let low = r.text.toLowerCase();
       if (p.focus) {
         // 色ごとの行だけを見る(例: 「ウルティマ/アクアカルチャー」→「FREE(ONE)」→「在庫なし」)
