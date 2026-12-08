@@ -1,0 +1,25 @@
+{
+ "arknets-head": {
+  "errors": 1
+ },
+ "arknets-word": {
+  "errors": 1
+ },
+ "arknets-list": {
+  "errors": 0,
+  "seen": [
+   "https://www.arknets.co.jp/g/gX000006756fmg-rune/",
+   "https://www.arknets.co.jp/g/gL08023800forca/",
+   "https://www.arknets.co.jp/g/gX000006756fncl-mong/",
+   "https://www.arknets.co.jp/g/gX000010979f24k-blk/",
+   "https://www.arknets.co.jp/g/gX000010979fdk-jad-man/",
+   "https://www.arknets.co.jp/g/gX000010979fman-s-salt/",
+   "https://www.arknets.co.jp/g/gX000010979faqua-cul-blk-sap/",
+   "https://www.arknets.co.jp/g/gX000006756forca/",
+   "https://www.arknets.co.jp/g/gX00000675625f24k-blk/",
+   "https://www.arknets.co.jp/g/gX000006756fult-aqua-cul/",
+   "https://www.arknets.co.jp/g/gX000006756fl-ren-ros/",
+   "https://www.arknets.co.jp/g/gX00000675620fsltd-a-silk/"
+  ]
+ }
+}
