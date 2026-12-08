@@ -1,15 +1,16 @@
 {
   "pages": [
     {
-      "id": "arknets-head-ua",
-      "name": "arknets Bird Head Toque ウルティマ/アクアカルチャー",
+      "id": "arknets-head-colors",
+      "name": "arknets Bird Head Toque",
       "url": "https://www.arknets.co.jp/g/gX000006756fult-aqua-cul/",
-      "focus": "ウルティマ/アクアカルチャー"
+      "colors": "all"
     },
     {
-      "id": "arknets-word",
+      "id": "arknets-word-colors",
       "name": "arknets Bird Word Toque",
-      "url": "https://www.arknets.co.jp/g/gX000010979fdk-jad-man/"
+      "url": "https://www.arknets.co.jp/g/gX000010979fdk-jad-man/",
+      "colors": "all"
     }
   ],
   "lists": [
