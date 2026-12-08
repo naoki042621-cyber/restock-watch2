@@ -49,7 +49,15 @@ async function round(ctx) {
   for (const p of CONFIG.pages) {
     try {
       const r = await load(ctx, p.url);
-      const low = r.text.toLowerCase();
+      let low = r.text.toLowerCase();
+      if (p.focus) {
+        // 色ごとの行だけを見る(例: 「ウルティマ/アクアカルチャー」→「FREE(ONE)」→「在庫なし」)
+        const lines = r.text.split('\n').map((s) => s.trim()).filter(Boolean);
+        const i = lines.findIndex((s, k) => s === p.focus && /^(FREE|ONE|X{0,3}[SML]|\d{2}(\.\d)?)(\b|\(|$)/i.test(lines[k + 1] || ''));
+        if (i < 0) { await errorStep(p.id, p.name, p.url, `「${p.focus}」の行が見つかりません`); continue; }
+        low = lines.slice(i, i + 4).join('\n').toLowerCase();
+        if (!count(low, CONFIG.soldWords) && !count(low, CONFIG.cartWords)) low += '\nカートに入れる'; // 売り切れ表示が消えたら在庫ありとみなす
+      }
       const sold = count(low, CONFIG.soldWords), cart = count(low, CONFIG.cartWords);
       console.log(`${p.name}: status=${r.status} 文字数=${r.text.length} 売り切れ表示=${sold} カート表示=${cart} title=${r.title}`);
       if (r.status >= 400 || (!sold && !cart)) { await errorStep(p.id, p.name, p.url, `status=${r.status} 文字数=${r.text.length}`); continue; }
