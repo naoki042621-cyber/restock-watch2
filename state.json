@@ -3,7 +3,11 @@
   "errors": 2
  },
  "arknets-word": {
-  "errors": 2
+  "errors": 0,
+  "counts": {
+   "sold": 4,
+   "cart": 0
+  }
  },
  "arknets-list": {
   "errors": 0,
@@ -21,5 +25,12 @@
    "https://www.arknets.co.jp/g/gX000006756fl-ren-ros/",
    "https://www.arknets.co.jp/g/gX00000675620fsltd-a-silk/"
   ]
+ },
+ "arknets-head-ua": {
+  "errors": 0,
+  "counts": {
+   "sold": 1,
+   "cart": 0
+  }
  }
 }
