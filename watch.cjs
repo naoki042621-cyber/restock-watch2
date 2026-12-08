@@ -1,0 +1,79 @@
+// 他店の見張り(GitHub Actions で5分おきに実行 / 本物のブラウザで開く)
+// 購入はしない。通知先は環境変数 DISCORD_WEBHOOK(GitHubのSecretsに入れる)
+const fs = require('fs');
+const { chromium } = require('playwright');
+
+const CONFIG = JSON.parse(fs.readFileSync(process.env.CONFIG || 'config.json', 'utf8'));
+const STATE_FILE = process.env.STATE_FILE || 'state.json';
+const state = fs.existsSync(STATE_FILE) ? JSON.parse(fs.readFileSync(STATE_FILE, 'utf8')) : {};
+const jst = () => new Date(Date.now() + 9 * 3600e3).toISOString().replace('T', ' ').slice(0, 19);
+const sent = [];
+
+async function notify(text) {
+  console.log('[通知]', text.replace(/\n/g, ' / '));
+  sent.push(text);
+  const hook = process.env.DISCORD_WEBHOOK;
+  if (!hook) return;
+  try {
+    await fetch(hook, { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ content: text.slice(0, 1900) }) });
+  } catch (e) { console.log('Discord送信に失敗', String(e)); }
+}
+
+const count = (low, ws) => [...new Set(ws.map((w) => w.toLowerCase()))].reduce((a, w) => a + low.split(w).length - 1, 0);
+
+async function load(ctx, url) {
+  const page = await ctx.newPage();
+  try {
+    const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    await page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
+    await page.waitForTimeout(1500);
+    const text = await page.evaluate(() => document.body ? document.body.innerText : '');
+    const links = await page.evaluate(() => [...document.querySelectorAll('a[href]')].map((a) => ({ href: a.href, text: (a.innerText || a.getAttribute('title') || '').replace(/\s+/g, ' ').trim() })));
+    return { status: resp ? resp.status() : 0, text, links, title: await page.title() };
+  } finally { await page.close(); }
+}
+
+function errorStep(id, name, url, detail) {
+  const s = state[id] || {};
+  const errors = (s.errors || 0) + 1;
+  state[id] = { ...s, errors };
+  console.log(`× ${name}: 読めません(${detail}) 連続${errors}回`);
+  return errors === CONFIG.alertErrorsAfter ? notify(`⚠️ ${name} を ${errors} 回続けて確認できません(${detail})。\n${url}`) : null;
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ locale: 'ja-JP', timezoneId: 'Asia/Tokyo', viewport: { width: 1280, height: 900 } });
+  for (const p of CONFIG.pages) {
+    try {
+      const r = await load(ctx, p.url);
+      const low = r.text.toLowerCase();
+      const sold = count(low, CONFIG.soldWords), cart = count(low, CONFIG.cartWords);
+      console.log(`${p.name}: status=${r.status} 文字数=${r.text.length} 売り切れ表示=${sold} カート表示=${cart} title=${r.title}`);
+      if (r.status >= 400 || (!sold && !cart)) { await errorStep(p.id, p.name, p.url, `status=${r.status} 文字数=${r.text.length}`); continue; }
+      const prev = state[p.id] && state[p.id].counts;
+      state[p.id] = { errors: 0, counts: { sold, cart } };
+      if (!prev) { await notify(`👀 見張り開始: ${p.name}(売り切れ表示 ${sold} / カート表示 ${cart}。増減があれば通知します)\n${p.url}`); continue; }
+      if (cart > prev.cart || sold < prev.sold) await notify(`🟢 在庫が戻った可能性: ${p.name}\n売り切れ表示 ${prev.sold}→${sold} / カート表示 ${prev.cart}→${cart}\n今すぐ確認 → ${p.url}\n確認時刻(日本時間): ${jst()}`);
+      else if (CONFIG.notifySoldAgain && (sold > prev.sold || cart < prev.cart)) await notify(`🔴 売り切れが増えました: ${p.name}\n売り切れ表示 ${prev.sold}→${sold} / カート表示 ${prev.cart}→${cart}\n確認時刻(日本時間): ${jst()}`);
+    } catch (e) { await errorStep(p.id, p.name, p.url, String(e).split('\n')[0].slice(0, 80)); }
+  }
+  for (const l of CONFIG.lists || []) {
+    try {
+      const r = await load(ctx, l.url);
+      const ws = l.words.map((w) => w.toLowerCase());
+      const hits = new Map();
+      for (const a of r.links) if (a.text && ws.some((w) => a.text.toLowerCase().includes(w)) && !hits.has(a.href)) hits.set(a.href, a.text);
+      console.log(`${l.name}: status=${r.status} 文字数=${r.text.length} ヒット=${hits.size}`);
+      if (r.status >= 400 || r.text.length < 200) { await errorStep(l.id, l.name, l.url, `status=${r.status} 文字数=${r.text.length}`); continue; }
+      const prev = state[l.id] && state[l.id].seen;
+      const urls = [...hits.keys()];
+      if (!prev) { state[l.id] = { errors: 0, seen: urls }; await notify(`👀 見張り開始: ${l.name}(いま ${urls.length} 件ヒット。新しく出たものを通知します)\n${l.url}`); continue; }
+      const fresh = urls.filter((u) => !prev.includes(u));
+      for (const u of fresh.slice(0, 5)) await notify(`🆕 新しく出ました: ${l.name}\n${hits.get(u)}\n→ ${u}\n確認時刻(日本時間): ${jst()}`);
+      state[l.id] = { errors: 0, seen: [...prev, ...fresh].slice(-300) };
+    } catch (e) { await errorStep(l.id, l.name, l.url, String(e).split('\n')[0].slice(0, 80)); }
+  }
+  await browser.close();
+  fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 1));
+})();
