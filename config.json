@@ -9,6 +9,6 @@
   ],
   "soldWords": ["在庫がありません", "在庫切れ", "品切れ", "sold out", "soldout", "売り切れ", "完売", "入荷待ち"],
   "cartWords": ["カートに入れる", "カートへ入れる", "カートに追加", "add to cart", "買い物かごに入れる"],
-  "alertErrorsAfter": 3,
+  "alertErrorsAfter": 12,
   "notifySoldAgain": true
 }

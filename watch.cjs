@@ -41,9 +41,11 @@ function errorStep(id, name, url, detail) {
   return errors === CONFIG.alertErrorsAfter ? notify(`⚠️ ${name} を ${errors} 回続けて確認できません(${detail})。\n${url}`) : null;
 }
 
-(async () => {
-  const browser = await chromium.launch();
-  const ctx = await browser.newContext({ locale: 'ja-JP', timezoneId: 'Asia/Tokyo', viewport: { width: 1280, height: 900 } });
+const LOOP_MIN = Number(process.env.LOOP_MIN || 0);        // この分数のあいだ繰り返し確認する(0なら1回だけ)
+const INTERVAL_SEC = Number(process.env.INTERVAL_SEC || 20); // 繰り返しの間隔(秒)
+const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function round(ctx) {
   for (const p of CONFIG.pages) {
     try {
       const r = await load(ctx, p.url);
@@ -74,6 +76,20 @@ function errorStep(id, name, url, detail) {
       state[l.id] = { errors: 0, seen: [...prev, ...fresh].slice(-300) };
     } catch (e) { await errorStep(l.id, l.name, l.url, String(e).split('\n')[0].slice(0, 80)); }
   }
-  await browser.close();
   fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 1));
+}
+
+(async () => {
+  const browser = await chromium.launch();
+  const ctx = await browser.newContext({ locale: 'ja-JP', timezoneId: 'Asia/Tokyo', viewport: { width: 1280, height: 900 } });
+  const end = Date.now() + LOOP_MIN * 60000;
+  let n = 0;
+  do {
+    n++;
+    console.log(`--- ${n}回目 ${jst()} ---`);
+    await round(ctx);
+    if (Date.now() + INTERVAL_SEC * 1000 >= end) break;
+    await sleep(INTERVAL_SEC * 1000);
+  } while (true);
+  await browser.close();
 })();
