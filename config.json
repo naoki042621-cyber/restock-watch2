@@ -1,14 +1,48 @@
 {
   "pages": [
-    { "id": "arknets-head", "name": "arknets Bird Head Toque", "url": "https://www.arknets.co.jp/g/gX000006756forca/" },
-    { "id": "arknets-word", "name": "arknets Bird Word Toque", "url": "https://www.arknets.co.jp/g/gX000010979fdk-jad-man/" }
+    {
+      "id": "arknets-head-ua",
+      "name": "arknets Bird Head Toque ウルティマ/アクアカルチャー",
+      "url": "https://www.arknets.co.jp/g/gX000006756fult-aqua-cul/",
+      "focus": "ウルティマ/アクアカルチャー"
+    },
+    {
+      "id": "arknets-word",
+      "name": "arknets Bird Word Toque",
+      "url": "https://www.arknets.co.jp/g/gX000010979fdk-jad-man/"
+    }
   ],
   "lists": [
-    { "id": "arknets-list", "name": "arknets アークテリクス一覧", "url": "https://www.arknets.co.jp/brand/B1209/",
-      "words": ["bird head", "bird word", "バードヘッド", "バードワード"] }
+    {
+      "id": "arknets-list",
+      "name": "arknets アークテリクス一覧",
+      "url": "https://www.arknets.co.jp/brand/B1209/",
+      "words": [
+        "bird head",
+        "bird word",
+        "バードヘッド",
+        "バードワード"
+      ]
+    }
   ],
-  "soldWords": ["在庫がありません", "在庫切れ", "品切れ", "sold out", "soldout", "売り切れ", "完売", "入荷待ち"],
-  "cartWords": ["カートに入れる", "カートへ入れる", "カートに追加", "add to cart", "買い物かごに入れる"],
+  "soldWords": [
+    "在庫なし",
+    "在庫がありません",
+    "在庫切れ",
+    "品切れ",
+    "sold out",
+    "soldout",
+    "売り切れ",
+    "完売",
+    "入荷待ち"
+  ],
+  "cartWords": [
+    "カートに入れる",
+    "カートへ入れる",
+    "カートに追加",
+    "add to cart",
+    "買い物かごに入れる"
+  ],
   "alertErrorsAfter": 12,
   "notifySoldAgain": true
 }
