@@ -1,8 +1,9 @@
 name: watch
+# 1回の実行で約5時間40分動き続け、毎時 :00, :05, :10 … に確認する。
+# 30分ごとの予約で次の実行を待機させておき、前の実行が終わったらすぐ引き継ぐ(待機は常に1つだけ)。
 on:
   schedule:
-    - cron: '40 * * * *'
-    - cron: '20 * * * *'
+    - cron: '7,37 * * * *'
   workflow_dispatch: {}
 permissions:
   contents: write
@@ -12,7 +13,7 @@ concurrency:
 jobs:
   watch:
     runs-on: ubuntu-latest
-    timeout-minutes: 45
+    timeout-minutes: 360
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -20,15 +21,17 @@ jobs:
           node-version: 20
       - run: npm install playwright@1.49.1 --no-save
       - run: npx playwright install --with-deps chromium
+      - run: |
+          git config user.name "watch-bot"
+          git config user.email "watch-bot@users.noreply.github.com"
       - run: node watch.cjs
         env:
           DISCORD_WEBHOOK: ${{ secrets.DISCORD_WEBHOOK }}
-          LOOP_MIN: ${{ github.event.schedule == '40 * * * *' && '33' || '0' }}
-          INTERVAL_SEC: '20'
+          RUN_MIN: '340'
+          ALIGN_MIN: '5'
+          SAVE_GIT: '1'
       - name: 記録を保存
         if: always()
         run: |
-          git config user.name "watch-bot"
-          git config user.email "watch-bot@users.noreply.github.com"
           git add state.json
           git diff --cached --quiet || (git commit -m "state" && git pull --rebase -q && git push)
