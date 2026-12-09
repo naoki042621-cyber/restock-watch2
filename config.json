@@ -47,5 +47,38 @@
     "買い物かごに入れる"
   ],
   "alertErrorsAfter": 12,
-  "notifySoldAgain": true
+  "notifySoldAgain": true,
+  "janLists": [
+    {
+      "id": "rakuten-backnumber",
+      "name": "楽天ブックス back number アナログ盤",
+      "url": "https://books.rakuten.co.jp/search?sitem=4988031908228+4988031908235+4988031912607+4988031912621+4988031912638+4988031912652&f=O&scid=su_7067"
+    }
+  ],
+  "hmv": [
+    {
+      "product": "17197091",
+      "name": "back number MAGIC 【レコードの日 限定盤】"
+    },
+    {
+      "product": "17197092",
+      "name": "back number ユーモア 【レコードの日 限定盤】"
+    },
+    {
+      "product": "17197093",
+      "name": "back number スーパースター 【レコードの日 限定盤】"
+    },
+    {
+      "product": "17197094",
+      "name": "back number blues 【レコードの日 限定盤】"
+    },
+    {
+      "product": "17197095",
+      "name": "back number ラブストーリー 【レコードの日 限定盤】"
+    },
+    {
+      "product": "17197096",
+      "name": "back number シャンデリア 【レコードの日 限定盤】"
+    }
+  ]
 }
