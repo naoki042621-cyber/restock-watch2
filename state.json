@@ -63,5 +63,44 @@
  },
  "oshmans-list": {
   "errors": 6
+ },
+ "rakuten-backnumber": {
+  "errors": 0,
+  "items": {
+   "4988031908228": "sold",
+   "4988031912652": "sold",
+   "4988031912607": "sold",
+   "4988031908235": "sold",
+   "4988031912638": "sold",
+   "4988031912621": "sold"
+  }
+ },
+ "hmv-17197091": {
+  "errors": 1
+ },
+ "hmv-17197092": {
+  "errors": 0,
+  "online": "sold",
+  "stores": []
+ },
+ "hmv-17197093": {
+  "errors": 0,
+  "online": "sold",
+  "stores": []
+ },
+ "hmv-17197094": {
+  "errors": 0,
+  "online": "sold",
+  "stores": []
+ },
+ "hmv-17197095": {
+  "errors": 0,
+  "online": "sold",
+  "stores": []
+ },
+ "hmv-17197096": {
+  "errors": 0,
+  "online": "sold",
+  "stores": []
  }
 }
