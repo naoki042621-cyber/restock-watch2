@@ -86,10 +86,7 @@
  "hmv-17197092": {
   "errors": 0,
   "online": "sold",
-  "stores": [
-   "HMV立川",
-   "HMV立川"
-  ]
+  "stores": []
  },
  "hmv-17197093": {
   "errors": 0,
@@ -99,25 +96,16 @@
  "hmv-17197094": {
   "errors": 0,
   "online": "sold",
-  "stores": [
-   "HMV立川",
-   "HMV立川"
-  ]
+  "stores": []
  },
  "hmv-17197095": {
   "errors": 0,
   "online": "sold",
-  "stores": [
-   "HMV立川",
-   "HMV立川"
-  ]
+  "stores": []
  },
  "hmv-17197096": {
   "errors": 0,
   "online": "sold",
-  "stores": [
-   "HMV立川",
-   "HMV立川"
-  ]
+  "stores": []
  }
 }
