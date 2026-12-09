@@ -26,45 +26,6 @@
         "バード ヘッド",
         "バード ワード"
       ]
-    },
-    {
-      "id": "beams-list-1",
-      "name": "BEAMS アークテリクス検索(1ページ目)",
-      "url": "https://www.beams.co.jp/search/?q=%E3%82%A2%E3%83%BC%E3%82%AF%E3%83%86%E3%83%AA%E3%82%AF%E3%82%B9&search=true&has_stock=1",
-      "words": [
-        "bird head",
-        "bird word",
-        "バードヘッド",
-        "バードワード",
-        "バード ヘッド",
-        "バード ワード"
-      ]
-    },
-    {
-      "id": "beams-list-2",
-      "name": "BEAMS アークテリクス検索(2ページ目)",
-      "url": "https://www.beams.co.jp/search/?q=%E3%82%A2%E3%83%BC%E3%82%AF%E3%83%86%E3%83%AA%E3%82%AF%E3%82%B9&search=true&has_stock=1&p=2",
-      "words": [
-        "bird head",
-        "bird word",
-        "バードヘッド",
-        "バードワード",
-        "バード ヘッド",
-        "バード ワード"
-      ]
-    },
-    {
-      "id": "oshmans-list",
-      "name": "オッシュマンズ ARC'TERYX一覧",
-      "url": "https://www.oshmans.co.jp/shop/goods/search.aspx?fssort=Number3&fsbrand=ARC%E2%80%99TERYX",
-      "words": [
-        "bird head",
-        "bird word",
-        "バードヘッド",
-        "バードワード",
-        "バード ヘッド",
-        "バード ワード"
-      ]
     }
   ],
   "soldWords": [
