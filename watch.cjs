@@ -1,4 +1,4 @@
-// 他店の見張り(GitHub Actions で5分おきに実行 / 本物のブラウザで開く)
+// 他店の見張り(GitHub Actions で 毎時:00から5分おきに確認 / 本物のブラウザで開く)
 // 購入はしない。通知先は環境変数 DISCORD_WEBHOOK(GitHubのSecretsに入れる)
 const fs = require('fs');
 const { chromium } = require('playwright');
@@ -41,8 +41,6 @@ function errorStep(id, name, url, detail) {
   return errors === CONFIG.alertErrorsAfter ? notify(`⚠️ ${name} を ${errors} 回続けて確認できません(${detail})。\n${url}`) : null;
 }
 
-const LOOP_MIN = Number(process.env.LOOP_MIN || 0);        // この分数のあいだ繰り返し確認する(0なら1回だけ)
-const INTERVAL_SEC = Number(process.env.INTERVAL_SEC || 20); // 繰り返しの間隔(秒)
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
 
 const SIZE_RE = /^(FREE|ONE|X{0,3}[SML]|\d{2}(\.\d)?)(\b|\(|$)/i;
@@ -120,17 +118,34 @@ async function round(ctx) {
   fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 1));
 }
 
+const RUN_MIN = Number(process.env.RUN_MIN || 0);     // この分数のあいだ動き続ける(0なら1回だけ確認して終わる)
+const ALIGN_MIN = Number(process.env.ALIGN_MIN || 5); // 毎時 :00, :05, :10 … のように、この分きざみの時刻に確認する
+
+// 確認のたびに記録(state.json)を GitHub に保存する(途中で止まっても通知が重ならないように)
+function saveToGit() {
+  if (!process.env.SAVE_GIT) return;
+  try {
+    const { execSync } = require('child_process');
+    execSync('git add state.json && (git diff --cached --quiet || (git commit -q -m state && git pull -q --rebase && git push -q))', { stdio: 'inherit', shell: '/bin/bash' });
+  } catch (e) { console.log('記録の保存に失敗(次回やり直します)', String(e).split('\n')[0]); }
+}
+
 (async () => {
   const browser = await chromium.launch();
   const ctx = await browser.newContext({ locale: 'ja-JP', timezoneId: 'Asia/Tokyo', viewport: { width: 1280, height: 900 } });
-  const end = Date.now() + LOOP_MIN * 60000;
+  const end = Date.now() + RUN_MIN * 60000;
+  const step = ALIGN_MIN * 60000;
   let n = 0;
   do {
+    if (RUN_MIN) {
+      const next = Math.ceil((Date.now() + 1000) / step) * step; // 次のきざみ時刻
+      if (next > end) break;
+      await sleep(next - Date.now());
+    }
     n++;
     console.log(`--- ${n}回目 ${jst()} ---`);
     await round(ctx);
-    if (Date.now() + INTERVAL_SEC * 1000 >= end) break;
-    await sleep(INTERVAL_SEC * 1000);
-  } while (true);
+    saveToGit();
+  } while (RUN_MIN);
   await browser.close();
 })();
