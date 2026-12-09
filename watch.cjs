@@ -25,7 +25,7 @@ async function load(ctx, url) {
   const page = await ctx.newPage();
   try {
     const resp = await page.goto(url, { waitUntil: 'domcontentloaded', timeout: 45000 });
-    await page.waitForLoadState('networkidle', { timeout: 20000 }).catch(() => {});
+    await page.waitForLoadState('networkidle', { timeout: 10000 }).catch(() => {});
     await page.waitForTimeout(1500);
     const text = await page.evaluate(() => document.body ? document.body.innerText : '');
     const links = await page.evaluate(() => [...document.querySelectorAll('a[href]')].map((a) => ({ href: a.href, text: (a.innerText || a.getAttribute('title') || '').replace(/\s+/g, ' ').trim() })));
@@ -75,6 +75,65 @@ async function checkColors(p, r) {
   }
 }
 
+// ---- 楽天ブックスなど: 検索結果に並ぶ商品を JAN ごとに見る ----
+const SOLD_RE = /ご注文できない|売り切れ|品切れ|販売終了|在庫なし|在庫切れ/;
+async function checkJanList(ctx, l) {
+  const r = await load(ctx, l.url);
+  const lines = r.text.split('\n').map((s) => s.trim()).filter(Boolean);
+  const idx = []; lines.forEach((s, i) => { const m = s.match(/JAN[：:]\s*(\d{13})/); if (m) idx.push([i, m[1]]); });
+  const now = {}, title = {};
+  idx.forEach(([i, jan], k) => {
+    const stop = k + 1 < idx.length ? idx[k + 1][0] - 2 : i + 8;
+    const st = lines.slice(i, Math.max(i + 1, stop)).join(' ');
+    now[jan] = SOLD_RE.test(st) ? 'sold' : 'stock';
+    title[jan] = (lines[i - 2] || jan).replace(/^(CD|DVD|LP)\s*/, '').slice(0, 60);
+  });
+  const jans = Object.keys(now);
+  console.log(`${l.name}: status=${r.status} 商品数=${jans.length} ` + jans.map((j) => `${title[j]}=${now[j] === 'sold' ? '注文不可' : '注文できる?'}`).join(' / '));
+  if (r.status >= 400 || !jans.length) return errorStep(l.id, l.name, l.url, `status=${r.status} 商品が読めません`);
+  const prev = state[l.id] && state[l.id].items;
+  state[l.id] = { errors: 0, items: { ...(prev || {}), ...now } };
+  if (!prev) {
+    const ok = jans.filter((j) => now[j] === 'stock');
+    return notify(`👀 見張り開始: ${l.name}(${jans.length}商品 / 注文できる ${ok.length}${ok.length ? ': ' + ok.map((j) => title[j]).join('、') : ''})\n${l.url}`);
+  }
+  for (const j of jans) {
+    if (now[j] === 'stock' && prev[j] !== 'stock') await notify(`🟢 注文できるようになった可能性: ${l.name}\n${title[j]}\n今すぐ確認 → ${l.url}\n確認時刻(日本時間): ${jst()}`);
+    else if (CONFIG.notifySoldAgain && now[j] === 'sold' && prev[j] === 'stock') await notify(`🔴 注文不可に戻りました: ${l.name}\n${title[j]}\n確認時刻(日本時間): ${jst()}`);
+  }
+}
+
+// ---- HMV: オンラインの注文可否 と 店頭(取り置き)在庫 ----
+async function checkHmv(ctx, h) {
+  const id = `hmv-${h.product}`;
+  const url = `https://www.hmv.co.jp/product/detail/${h.product}`;
+  const stockUrl = `https://www.hmv.co.jp/productitemstock/stock/${h.product}`;
+  const r = await load(ctx, url);
+  const online = /注文不可|ご注文いただけません|販売終了/.test(r.text) ? 'sold' : /カートに入れる|予約する|カートへ/.test(r.text) ? 'stock' : 'unknown';
+  const page = await ctx.newPage();
+  let stores = null;
+  try {
+    const resp = await page.goto(stockUrl, { waitUntil: 'domcontentloaded', timeout: 45000 });
+    await page.waitForTimeout(1500);
+    if (resp && resp.status() < 400) stores = await page.evaluate(() => {
+      const rows = [...document.querySelectorAll('tr')].filter((tr) => /HMV/.test(tr.innerText) && tr.querySelector('img'));
+      if (!rows.length) return null;
+      return rows.filter((tr) => !/×/.test([...tr.querySelectorAll('img')].map((i) => i.alt).join('')) || /取り置きする|取り寄せする/.test(tr.innerText))
+        .map((tr) => tr.innerText.replace(/取り置きする|取り寄せする/g, '').replace(/\s+/g, ' ').trim().slice(0, 40));
+    });
+  } catch (e) { stores = null; } finally { await page.close(); }
+  console.log(`HMV ${h.name}: status=${r.status} オンライン=${online} 店頭在庫=${stores ? stores.length + '店' + (stores.length ? '(' + stores.slice(0, 5).join('、') + ')' : '') : '読めず'}`);
+  if (r.status >= 400 || online === 'unknown' || stores === null) return errorStep(id, `HMV ${h.name}`, url, `status=${r.status} online=${online} stores=${stores === null ? '読めず' : 'ok'}`);
+  const prev = state[id];
+  state[id] = { errors: 0, online, stores };
+  if (!prev || !prev.online) return `${h.name}: オンライン${online === 'sold' ? '注文不可' : '注文できる'} / 店頭 ${stores.length}店`;
+  if (online === 'stock' && prev.online !== 'stock') await notify(`🟢 HMVオンラインで注文できる可能性: ${h.name}\n今すぐ確認 → ${url}\n確認時刻(日本時間): ${jst()}`);
+  else if (CONFIG.notifySoldAgain && online === 'sold' && prev.online === 'stock') await notify(`🔴 HMVオンラインが注文不可に戻りました: ${h.name}\n確認時刻(日本時間): ${jst()}`);
+  const fresh = stores.filter((s) => !(prev.stores || []).includes(s));
+  if (fresh.length) await notify(`🏬 HMV店頭に在庫(取り置き可)が出ました: ${h.name}\n店舗: ${fresh.slice(0, 15).join('、')}${fresh.length > 15 ? ` ほか${fresh.length - 15}店` : ''}\n取り置き → ${stockUrl}\n確認時刻(日本時間): ${jst()}`);
+  return null;
+}
+
 async function round(ctx) {
   for (const p of CONFIG.pages) {
     try {
@@ -115,6 +174,14 @@ async function round(ctx) {
       state[l.id] = { errors: 0, seen: [...prev, ...fresh].slice(-300) };
     } catch (e) { await errorStep(l.id, l.name, l.url, String(e).split('\n')[0].slice(0, 80)); }
   }
+  for (const l of CONFIG.janLists || []) {
+    try { await checkJanList(ctx, l); } catch (e) { await errorStep(l.id, l.name, l.url, String(e).split('\n')[0].slice(0, 80)); }
+  }
+  const starts = [];
+  for (const h of CONFIG.hmv || []) {
+    try { const s = await checkHmv(ctx, h); if (s) starts.push(s); } catch (e) { await errorStep(`hmv-${h.product}`, `HMV ${h.name}`, `https://www.hmv.co.jp/product/detail/${h.product}`, String(e).split('\n')[0].slice(0, 80)); }
+  }
+  if (starts.length) await notify(`👀 見張り開始: HMV(オンライン注文と店頭在庫)\n${starts.join('\n')}`);
   fs.writeFileSync(STATE_FILE, JSON.stringify(state, null, 1));
 }
 
