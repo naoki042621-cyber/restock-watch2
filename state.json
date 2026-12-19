@@ -76,13 +76,13 @@
   }
  },
  "hmv-17197091": {
-  "errors": 0,
+  "errors": 1,
   "online": "sold",
   "stores": []
  },
  "hmv-17197092": {
   "errors": 0,
-  "online": "stock",
+  "online": "sold",
   "stores": []
  },
  "hmv-17197093": {
@@ -92,7 +92,7 @@
  },
  "hmv-17197094": {
   "errors": 0,
-  "online": "stock",
+  "online": "sold",
   "stores": []
  },
  "hmv-17197095": {
