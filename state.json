@@ -34,7 +34,7 @@
   }
  },
  "arknets-head-colors": {
-  "errors": 3,
+  "errors": 4,
   "colors": {
    "ウルティマ/アクアカルチャー": "sold",
    "24Kブラック": "sold",
@@ -47,7 +47,7 @@
   }
  },
  "arknets-word-colors": {
-  "errors": 3,
+  "errors": 4,
   "colors": {
    "ダークジェイド/マンティス": "sold",
    "24Kブラック": "sold",
