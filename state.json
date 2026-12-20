@@ -34,7 +34,7 @@
   }
  },
  "arknets-head-colors": {
-  "errors": 66,
+  "errors": 0,
   "colors": {
    "ウルティマ/アクアカルチャー": "sold",
    "24Kブラック": "sold",
@@ -47,7 +47,7 @@
   }
  },
  "arknets-word-colors": {
-  "errors": 66,
+  "errors": 0,
   "colors": {
    "ダークジェイド/マンティス": "sold",
    "24Kブラック": "sold",
@@ -76,7 +76,7 @@
   }
  },
  "hmv-17197091": {
-  "errors": 0,
+  "errors": 1,
   "online": "sold",
   "stores": []
  },
