@@ -65,7 +65,7 @@
   "errors": 6
  },
  "rakuten-backnumber": {
-  "errors": 1,
+  "errors": 0,
   "items": {
    "4988031908228": "sold",
    "4988031912652": "sold",
@@ -76,32 +76,32 @@
   }
  },
  "hmv-17197091": {
-  "errors": 498,
+  "errors": 499,
   "online": "sold",
   "stores": []
  },
  "hmv-17197092": {
-  "errors": 498,
+  "errors": 499,
   "online": "sold",
   "stores": []
  },
  "hmv-17197093": {
-  "errors": 498,
+  "errors": 499,
   "online": "sold",
   "stores": []
  },
  "hmv-17197094": {
-  "errors": 498,
+  "errors": 499,
   "online": "sold",
   "stores": []
  },
  "hmv-17197095": {
-  "errors": 498,
+  "errors": 499,
   "online": "sold",
   "stores": []
  },
  "hmv-17197096": {
-  "errors": 498,
+  "errors": 499,
   "online": "sold",
   "stores": []
  }
