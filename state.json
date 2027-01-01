@@ -34,7 +34,7 @@
   }
  },
  "arknets-head-colors": {
-  "errors": 19,
+  "errors": 20,
   "colors": {
    "ウルティマ/アクアカルチャー": "sold",
    "24Kブラック": "sold",
@@ -47,7 +47,7 @@
   }
  },
  "arknets-word-colors": {
-  "errors": 19,
+  "errors": 20,
   "colors": {
    "ダークジェイド/マンティス": "sold",
    "24Kブラック": "sold",
@@ -76,32 +76,32 @@
   }
  },
  "hmv-17197091": {
-  "errors": 1681,
+  "errors": 1682,
   "online": "sold",
   "stores": []
  },
  "hmv-17197092": {
-  "errors": 1681,
+  "errors": 1682,
   "online": "sold",
   "stores": []
  },
  "hmv-17197093": {
-  "errors": 1681,
+  "errors": 1682,
   "online": "sold",
   "stores": []
  },
  "hmv-17197094": {
-  "errors": 1681,
+  "errors": 1682,
   "online": "sold",
   "stores": []
  },
  "hmv-17197095": {
-  "errors": 1681,
+  "errors": 1682,
   "online": "sold",
   "stores": []
  },
  "hmv-17197096": {
-  "errors": 1681,
+  "errors": 1682,
   "online": "sold",
   "stores": []
  }
